@@ -42,8 +42,9 @@ services:
 ## Features
 
 - Multi-architecture support (amd64, arm64, arm, s390x, ppc64le)
-- Latest stable kubectl version
-- Minimal Alpine Linux base image
+- Latest stable kubectl version (overridable with the `KUBECTL_VERSION` build argument)
+- Minimal Alpine Linux base image, with all packages upgraded at build time
+- kubectl binary verified against the official SHA-256 checksum
 - Kubectl configuration volume mounting support
 
 ## Common Commands
@@ -77,4 +78,16 @@ Or if your kubeconfig is in a different location:
 
 ```console
 $ docker run --rm -v /path/to/your/kubeconfig:/root/.kube/config alpine/kubectl get nodes
+```
+
+## Build a specific kubectl version
+
+By default the image is built with the latest stable kubectl from https://dl.k8s.io/release/stable.txt.
+Set `KUBECTL_VERSION` to build another release, for example to refresh an older minor series:
+
+```console
+$ docker buildx build --pull --no-cache \
+    --platform linux/amd64,linux/arm64 \
+    --build-arg KUBECTL_VERSION=v1.36.8 \
+    -t alpine/kubectl:1.36.8 kubectl/
 ```
